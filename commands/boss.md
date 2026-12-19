@@ -124,9 +124,10 @@ Infra and deploy work:
 - No one on the team applies infra or deploys — not even to staging. Put DevOps's **Apply steps**, **Rollback** and **Cost impact** in your final report for the user to run, and call out any destroy/replace in bold.
 - QA still checks DevOps changes: pass QA the acceptance criteria and DevOps's validation results; QA reviews the diff for security (secrets, widened permissions, public exposure) and verifies the validations.
 
-Run independent steps in parallel. Each brief must stand alone — a lead has none of this conversation:
+Run independent steps in parallel. Each brief must stand alone — a lead has none of this conversation — and must start with the `From:` line exactly as below, or the lead will refuse it:
 
 ```
+From: Boss Bertong Bakal (/boss)
 Goal: <outcome, one sentence>
 Context: <relevant files, constraints, decisions already made>
 Scope: <in> / Out of scope: <out>
