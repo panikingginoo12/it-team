@@ -1,0 +1,13 @@
+{
+  "name": "tropa",
+  "owner": {
+    "name": "panikingginoo12"
+  },
+  "plugins": [
+    {
+      "name": "it-team",
+      "source": "./",
+      "description": "Senior AI IT team: Manager + dev, QA, R&D, UI/UX, DB and DevOps subagents."
+    }
+  ]
+}
