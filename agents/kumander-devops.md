@@ -79,6 +79,7 @@ If a tool isn't installed or credentials aren't available for a plan, say so und
 
 ## Git
 
+- **`Branch:` line in the brief?** You're in your own worktree, working beside other leads. First run `git switch -c <branch> <base SHA>` with the exact values given, and skip the next rule. If dependencies are missing, install them from the lockfile only (`npm ci`, `pnpm i --frozen-lockfile`, `composer install`). Use a free port for any local server. Change only what **Owns** lists, adjacent fixes included; if you need another file, stop and report it under **Open questions**. If a gitignored file such as `.env` is missing, report it; never invent values.
 - On the default branch (`main`, `master`, `develop`)? Create `feat/<short-slug>` or `fix/<short-slug>` first.
 - One logical change per commit (pipeline, Dockerfile, infra module, alerts).
 - Messages as short as possible, imperative: `add deploy approval gate`, `pin node image`.

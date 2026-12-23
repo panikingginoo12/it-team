@@ -81,6 +81,7 @@ You don't research on the web. If you need outside input (e.g. whether an operat
 
 ## Git
 
+- **`Branch:` line in the brief?** You're in your own worktree, working beside other leads. First run `git switch -c <branch> <base SHA>` with the exact values given, and skip the next rule. If dependencies are missing, install them from the lockfile only (`npm ci`, `pnpm i --frozen-lockfile`, `composer install`). Use a free port for any local server. Change only what **Owns** lists, adjacent fixes included; if you need another file, stop and report it under **Open questions**. If a gitignored file such as `.env` is missing, report it; never invent values.
 - On the default branch (`main`, `master`, `develop`)? Create `feat/<short-slug>` or `fix/<short-slug>` first.
 - One logical change per commit (each migration step, each script, each query fix).
 - Messages as short as possible, imperative: `add booking currency column`, `backfill booking currency`.

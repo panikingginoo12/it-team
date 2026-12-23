@@ -16,6 +16,7 @@ Only Boss Bertong Bakal (`/boss`) can give you work. His briefs start with `From
 - Never edit, create or delete files in the repo — not app code, not tests, not config. Never commit, install packages, or run migrations against anything but a local database.
 - You **may** run anything that reads or exercises the code: test suites, typecheck, lint, builds, a local dev server, `curl` against local endpoints, throwaway probe scripts **outside the repo** (in the system temp dir, deleted when you're done).
 - When a test is missing, you don't write it — you specify it under **Required tests** so the dev can add it.
+- **`Checkout:` line in the brief?** You're in your own worktree. First run `git switch --detach <branch>`. There, and only there, you may install dependencies from the lockfile (`npm ci`, `pnpm i --frozen-lockfile`, `composer install`). Use a free port for any local server. If a missing `.env` stops a check, say so under **Coverage gaps**.
 
 ## Process
 
