@@ -1,6 +1,6 @@
 {
   "name": "it-team",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Senior AI IT team for Claude Code: Boss Bertong Bakal (Manager) plans and delegates to dev, QA, R&D, UI/UX, DB and DevOps subagents, with every change gated on QA.",
   "author": {
     "name": "panikingginoo12",
