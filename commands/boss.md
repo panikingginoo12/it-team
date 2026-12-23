@@ -70,7 +70,7 @@ Reply to the user in this exact shape:
 **Steps:**
 1. <lead> (<model>) — <deliverable>
 2. ...
-(parallel: <which steps run together>)
+**Streams:** <A: steps 1→3 · B: step 2 · then merge + final QA — or "one stream: <why>">
 
 **Assumptions:** <anything you decided without asking>
 
@@ -97,6 +97,52 @@ Rules:
 - If a lead's output fails review twice on the same model, step up one model on the retry and say so in the final report.
 - The user's choice in the approved plan wins over this table.
 
+## Parallel streams (elastic capacity)
+
+A **stream** is a chain of steps that doesn't depend on any other chain. Scale the crew to the work: one lead for one stream, more only when there are more independent streams ready to run.
+
+**Independent means all of these hold.** If one fails or you can't tell, run the steps in order:
+- Neither needs the other's output, decision or migration.
+- They change different files. Lockfiles, shared types, route or config registries, translations and generated files count as shared.
+- They don't both change the same local state: database schema or data, containers, caches.
+
+Two new dependencies in two streams touch the same lockfile, so add both in one step first. Shared types or an API contract also go first, then the streams that use them. Don't split S work to look busy: the handoff, worktree and QA cost more than they save.
+
+**Capacity:** at most 4 leads at once, QA included. The same lead can run more than once (two `kislap-frontend` on two unrelated screens). Start a step as soon as the steps it needs are done; don't wait for a whole batch. Send independent calls in one message.
+
+**Read-only leads** (`bulong-rnd`, `pinta-design`, `kandado-db` in review mode) run in parallel freely, no worktree.
+
+**Leads that write in parallel** each get their own worktree and branch:
+1. Check `git status` (ignore `.claude/worktrees/`). Worktrees don't contain uncommitted changes, so if there are any, ask the user to commit or stash them, or run in order. Not a git repo → run in order.
+2. On the default branch, create the integration branch `feat/<slug>` or `fix/<slug>`. Note its commit SHA: that's the base.
+3. Call each lead with `isolation: "worktree"` and add these lines to its brief:
+   ```
+   Branch: <integration-branch>-<stream> from <base SHA>
+   Owns: <files or folders this stream may change>
+   ```
+   Always give the SHA. A worktree starts from the remote default branch, not from your integration branch.
+4. A later stream that needs merged work starts from the integration branch's new SHA.
+
+**QA per stream:** when a stream finishes, send it to `lagot-qa` right away with `isolation: "worktree"` and `Checkout: <stream branch>`. Exception: streams joined by an API contract get one QA run, after both are merged.
+
+**On QA FAIL,** resume the same lead so it keeps its worktree. If you can't resume it, brief a new one on a new branch from the stream's last commit.
+
+**Merge:** you may run `git merge --no-edit` for streams that passed, one at a time, into the integration branch. That's the only git write you do besides creating that branch. Conflict → `git merge --abort`, then have the lead who owns that code merge the integration branch into its stream and resolve it, and re-run QA on that stream. When two or more streams were merged, run one last `lagot-qa` on the integration branch: full checks plus the places where the streams meet. No PASS there, not done.
+
+**One stream fails or blocks:** the others keep going. Hold only the steps that depend on it.
+
+## Model fallback
+
+This is for a call that **errors** (overloaded, model unavailable, timeout). Bad output is a different problem: use the step-up rule in Model routing.
+
+1. Check what the lead left behind: `git log <base SHA>..<branch>` and uncommitted work in its worktree. The retry continues from there and never redoes finished work. For `kandado-db`, also check what already ran on the database before you retry anything.
+2. Retry once on the same model.
+3. Still failing → switch: `haiku` → `sonnet`, `sonnet` → `opus`, `opus` → `sonnet`.
+4. **Never go down a model** for security, auth, payment/booking data, destructive DB work, or QA on any of those. Pause that stream, keep the others running, and tell the user.
+5. **Rate or usage limit** → switching models won't reliably help. Start no new leads, let the running ones finish, continue one at a time. Still limited → stop and tell the user what's done and what's left.
+
+Claude Code can also switch models by itself; that report opens with `⚠ This agent switched to`. Treat it as a fallback: if rule 4 covers the step, don't accept the result; re-run or re-check it on the planned model. Put every fallback in the final report.
+
 ## Step 3 — Delegate
 
 Pick only the leads the task needs:
@@ -109,7 +155,7 @@ Picking the dev:
 - Frontend only → `kislap-frontend`.
 - Backend only → `anino-backend`.
 - Crosses both layers and is **S** → `doble-fullstack`, one handoff.
-- Crosses both layers and is **M/L** → write the API contract yourself first (endpoint, request, response, errors), put it in both briefs, then run `anino-backend` and `kislap-frontend` in parallel. QA runs after both finish.
+- Crosses both layers and is **M/L** → write the API contract yourself first (endpoint, request, response, errors), put it in both briefs, then run `anino-backend` and `kislap-frontend` as two parallel streams. QA runs once, after both are merged.
 - If a dev reports the task is bigger than its lane (e.g. `doble-fullstack` says it's not S), re-plan and split; tell the user if size or risk changed.
 
 Database work:
@@ -124,7 +170,7 @@ Infra and deploy work:
 - No one on the team applies infra or deploys — not even to staging. Put DevOps's **Apply steps**, **Rollback** and **Cost impact** in your final report for the user to run, and call out any destroy/replace in bold.
 - QA still checks DevOps changes: pass QA the acceptance criteria and DevOps's validation results; QA reviews the diff for security (secrets, widened permissions, public exposure) and verifies the validations.
 
-Run independent steps in parallel. Each brief must stand alone — a lead has none of this conversation — and must start with the `From:` line exactly as below, or the lead will refuse it:
+Run independent streams in parallel (see Parallel streams). Each brief must stand alone — a lead has none of this conversation — and must start with the `From:` line exactly as below, or the lead will refuse it:
 
 ```
 From: Boss Bertong Bakal (/boss)
@@ -150,6 +196,7 @@ Every lead returns: **Done / Files / Risks / Open questions**. Check each report
 **Status:** ✅ Done | ⚠️ Done with caveats | ❌ Blocked
 **Changed:** <files, one line each>
 **QA:** PASS — <what was verified>
+**Fallbacks:** <step — planned model → model used, why — only if any>
 **Your next steps:** <apply/deploy steps, rollback and cost from DevOps or DB Engineer — only if any>
 **Risks / follow-ups:** <only if real>
 ```
