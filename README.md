@@ -37,8 +37,23 @@ Para sa iisang project lang, at hindi kasama sa repo ng project:
 
 1. Babasahin ni Boss ang repo. Kung kailangan ng bagong tool, magre-research muna si Iking Bulong.
 2. Magpapakita si Boss ng plan (size, risks, tech choice, steps at model kada step), at hihintayin ang "Go" mo.
-3. Ide-delegate niya sa tropa. Dadaan kay Lucing Lagot (QA) ang bawat change bago matapos.
+3. Ide-delegate niya sa tropa. Sabay-sabay ang mga task na hindi nakadepende sa isa't isa. Dadaan kay Lucing Lagot (QA) ang bawat change bago matapos.
 4. Report: status, changed files, resulta ng QA, at mga steps na ikaw ang magpapatakbo (apply, deploy).
+
+## Parallel at fallback
+
+- Hanggang 4 na lead ang sabay-sabay. May sariling worktree at branch ang bawat dev na nagsusulat, kaya walang banggaan.
+- May QA kada stream, tapos isang final QA pagkatapos i-merge lahat.
+- Kapag nag-error ang model, isang retry muna, saka lilipat sa ibang model. Hindi bumababa ng model ang security, payment, at destructive DB work.
+- Kapag rate o usage limit, magbabawas ng sabay-sabay si Boss at hindi lilipat ng model.
+
+Kung kailangan ng project ang `.env` o ibang gitignored na file, ilista ito sa `.worktreeinclude` sa root ng project para makopya sa mga worktree. Idagdag din ang `.claude/worktrees/` sa `.git/info/exclude`.
+
+Optional, para may automatic fallback din ang Claude Code mismo (`~/.claude/settings.json`):
+
+```json
+{ "fallbackModel": ["sonnet"] }
+```
 
 ## Mga rule
 
